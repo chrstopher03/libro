@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>El Juego del Corte a la Vida</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152/examples/js/controls/OrbitControls.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Oswald',sans-serif;background:#0a0a0a;color:#fff;scroll-behavior:smooth;}
+nav{position:fixed;top:0;width:100%;background:rgba(0,0,0,.95);padding:15px;display:flex;justify-content:center;gap:20px;z-index:1000;flex-wrap:wrap;}
+nav a{color:#ff8c00;text-decoration:none;font-weight:500}
+section{padding:83px 10%}
+.hero{min-height:100vh;background:linear-gradient(rgba(0,0,0,.85),rgba(0,0,0,.95)),url('https://images.unsplash.com/photo-1546519638-68e109498ffc');background-size:cover;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1{font-size:3rem;color:#ff8c00;margin-bottom:20px;text-shadow:0 0 10px #ff8c00}
+h2{color:#ff8c00;margin-bottom:15px;text-shadow:0 0 5px #ff8c00}
+.card{background:#141414;padding:40px;border-radius:20px;margin:50px 0;line-height:1.8;box-shadow:0 0 30px rgba(255,140,0,.2)}
+ul{margin-left:20px}
+footer{text-align:center;color:#aaa;padding:60px}
+.quote{font-size:1.2rem;font-style:italic;color:#ffb347;margin-top:20px}
+
+#cancha {
+  width: 90%;
+  max-width: 1200px;
+  margin: 50px auto; /* centra el contenedor */
+  border-radius: 15px;
+  box-shadow: 0 0 30px rgba(255,140,0,.5);
+  overflow: hidden;
+}
+#cancha img {
+  width: 100%;
+  display: block;
+  margin: 0 auto; /* centra la imagen dentro del contenedor */
+}
+
+#tiro .card h2 {
+  font-size: 2.2rem;
+  text-align: center;
+  margin-bottom: 20px;
+  color: #ff8c00;
+  text-shadow: 0 0 10px #ff8c00;
+}
+
+#tiro .card h3 {
+  font-size: 1.5rem;
+  margin-top: 20px;
+  color: #ffa500;
+  text-shadow: 0 0 5px #ffa500;
+}
+
+#tiro .card ul {
+  margin-left: 25px;
+  margin-top: 10px;
+}
+
+#tiro .card li {
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+.ejercicio {
+  background: #1f1f1f;
+  margin: 15px 0;
+  padding: 15px 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 15px rgba(255,140,0,0.2);
+}
+.ejercicio:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 25px rgba(255,140,0,0.4);
+}
+.detalleEjercicio {
+  margin-top: 10px;
+  display: none;
+  font-style: italic;
+  color: #ffb347;
+}
+#tiroBtn {
+  display: block;
+  margin: 20px auto;
+  padding: 15px 30px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #ff8c00, #ffb347);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 15px rgba(255,140,0,0.4);
+}
+
+#tiroBtn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(255,140,0,0.6);
+}
+
+#resultadoTiro {
+  font-size: 1.2rem;
+  font-style: italic;
+  color: #ffb347;
+  text-align: center;
+  margin-top: 15px;
+}
+</style>
+</head>
+<body>
+
+
+<!-- Hero -->
+<section class="hero" id="inicio">
+<h1>EL JUEGO DEL CORTE A LA VIDA</h1>
+<p>Bienvenido al libro que despierta al jugador que llevas dentro. Aquí aprenderás no solo a jugar baloncesto, sino a vivir con mentalidad fuerte y estratégica.</p>
+<div class="quote" id="mensaje"></div>
+</section>
+
+<!-- Capítulo 1 -->
+<section id="cap1">
+<div class="card">
+<h2>CAPÍTULO I — NACER COMO JUGADOR</h2>
+<p>Cada jugador nace dos veces: una físicamente y otra cuando decide enfrentarse a su miedo. Ese miedo que te paraliza frente al aro, que te obliga a esconderte, que te hace dudar antes de botar el balón. Hoy empieza tu segundo nacimiento.</p>
+<p>La disciplina se forja en los entrenamientos que nadie ve. Cada tiro libre, cada bote, cada desplazamiento repetido hasta que tu cuerpo lo memorice. El talento abre la puerta; la mentalidad te mantiene dentro.</p>
+<p>Consejo: Nunca juegues para los demás. Juega para ti. Imagina que no hay espectadores y que solo tú cuentas. Jugar sin miedo al juicio te permitirá descubrir tu verdadero nivel.</p>
+</div>
+</section>
+
+<!-- Capítulo 2 -->
+<section id="cap2">
+<div class="card">
+<h2>CAPÍTULO II — EL MIEDO COMO MOTOR</h2>
+<p>El miedo no es tu enemigo; es tu maestro. Te susurra: “No lo intentes”, “No eres suficiente”, “Otros son mejores”. Cada vez que lo escuchas y decides actuar, se convierte en combustible.</p>
+<p>Historia: Un jugador que siempre dudaba de su tiro empezó a fallar intencionalmente para aprender a interpretar cada error como información y no como derrota. Sus tiros se volvieron certeros, su confianza inquebrantable.</p>
+<p>Consejo: Lleva un registro de tus errores y aciertos. Esto convierte la frustración en claridad y fortalece tu toma de decisiones.</p>
+</div>
+</section>
+
+<!-- Capítulo 3 -->
+<section id="cap3">
+<div class="card">
+<h2>CAPÍTULO III — JUGAR MÁS ALLÁ DE LA REALIDAD</h2>
+<p>El baloncesto se juega con mente y cuerpo. Anticipar, leer, sentir el espacio. Un jugador avanzado no corre detrás del balón; lo guía con su presencia.</p>
+<p>Historia: Un jugador promedio comenzó a observar patrones: cómo los rivales reaccionaban a bloqueos, cómo los compañeros abrían espacios. Así empezó a “crear tiempo” dentro del juego, haciendo posible lo que antes parecía imposible.</p>
+<p>Consejo: Entrena tu mente como tu cuerpo. Observa, analiza, visualiza. Antes de tirar, imagina la trayectoria; antes de pasar, visualiza la reacción de tu compañero.</p>
+</div>
+</section>
+
+<!-- Capítulo 4 -->
+<section id="cap4">
+<div class="card">
+<h2>CAPÍTULO IV — DEFENSA SIN FALTAS</h2>
+<p>La defensa no es agresividad, es control. Cada falta es un error de posicionamiento. Aprende a dominar tu cuerpo antes de dominar al rival.</p>
+<p>Historia: Un defensor novato siempre cometía faltas. Su entrenador le enseñó a usar los pies, leer los hombros del atacante y mantener brazos arriba sin empujar. Con práctica, sus faltas disminuyeron y su efectividad aumentó.</p>
+<p>Consejo: Trabaja tus pies, postura y paciencia. Cada segundo que esperas correctamente equivale a cinco segundos de ventaja en la jugada.</p>
+</div>
+</section>
+
+<section id="cap6">
+  <div class="card">
+    <h2>CAPÍTULO VI — JUGAR EN EQUIPO</h2>
+    <p>El baloncesto no es solo talento individual, es sincronía, comunicación y confianza. Un jugador puede ser increíble, pero el equipo lo lleva al siguiente nivel.</p>
+
+    <p>Historia: Un equipo que no se entendía en la cancha decidió sentarse y definir roles claros, hablar más y observar los movimientos de sus compañeros. Poco a poco, los pases se volvieron naturales, la defensa más sólida y los tiros más fáciles de ejecutar. La magia del juego apareció cuando todos empezaron a pensar juntos.</p>
+
+    <h3>Claves para jugar en equipo</h3>
+    <ul>
+      <li><strong>Comunicación constante:</strong> Habla, indica posiciones y movimientos. El silencio genera errores.</li>
+      <li><strong>Confianza mutua:</strong> Cree en las capacidades de tus compañeros y acepta sus errores sin juzgar.</li>
+      <li><strong>Movimiento sin balón:</strong> Crear espacios y líneas de pase es tan importante como tener el balón.</li>
+      <li><strong>Defensa colectiva:</strong> Cada jugador cubre su zona, pero ayuda al compañero en problemas.</li>
+      <li><strong>Rotación y roles:</strong> Todos deben entender su función y adaptarse según la situación del juego.</li>
+      <li><strong>Celebrar juntos:</strong> Cada acierto, pase o bloqueo cuenta. Refuerza la motivación del equipo.</li>
+    </ul>
+
+    <p>Consejo: Antes de cada entrenamiento, dedica 5 minutos a visualizar movimientos de equipo: pases, bloqueos y defensas. Imagina la conexión perfecta con tus compañeros, y luego ejecuta con intención.</p>
+
+
+    <!-- Ejercicios interactivos -->
+    <h3>Ejercicios prácticos</h3>
+    <div class="ejercicio" onclick="toggleEjercicio('ej1')">
+      <strong>1️⃣ Comunicación rápida</strong>
+      <p id="ej1" class="detalleEjercicio">Durante un juego de práctica, cada pase debe ir acompañado de una palabra clave para indicar intención: “corta”, “bloqueo”, “libre”. Practica 5 minutos por turno.</p>
+    </div>
+    <div class="ejercicio" onclick="toggleEjercicio('ej2')">
+      <strong>2️⃣ Movimiento sin balón</strong>
+      <p id="ej2" class="detalleEjercicio">Simula un partido donde solo te concentras en crear espacios y líneas de pase. Tu objetivo: estar siempre disponible para recibir el balón, sin interceptar a tus compañeros.</p>
+    </div>
+    <div class="ejercicio" onclick="toggleEjercicio('ej3')">
+      <strong>3️⃣ Rotación de roles</strong>
+      <p id="ej3" class="detalleEjercicio">Durante un entrenamiento, intercambia roles cada 10 minutos: defensor, atacante, pasador. Aprende la perspectiva de cada posición y cómo tu movimiento afecta al equipo.</p>
+    </div>
+  </div>
+      <p class="quote">"Un equipo que confía y se comunica nunca pierde; juntos crean lo imposible."</p>
+
+</section>
+
+
+<!-- Capítulo 5 -->
+<section id="cap5">
+<div class="card">
+<h2>CAPÍTULO V — MENTALIDAD MÁS ALLÁ DE LA REALIDAD</h2>
+<p>Para sobresalir no basta con entrenar el cuerpo; la verdadera diferencia la hace entrenar la mente. Superar tus límites requiere ver más allá de lo posible y actuar con decisión.</p>
+<ul>
+<li><strong>Visualización extrema:</strong> Antes de cada movimiento, imagina múltiples escenarios y tus respuestas. Esto hace que la cancha se sienta más lenta y las decisiones naturales.</li>
+<li><strong>Transformar miedo en acción:</strong> Cada temor indica tu zona de confort. Úsalo para desafiarte y tomar decisiones audaces.</li>
+<li><strong>Disciplina consciente:</strong> Repetición mecánica no basta; cada ejercicio debe ejecutarse con intención, atención y propósito.</li>
+<li><strong>Autoconocimiento radical:</strong> Conoce tus debilidades y fortalezas. Ataca limitaciones y potencia talentos estratégicamente.</li>
+<li><strong>Resiliencia mental:</strong> Cada error es un dato, no un fracaso. Aprende a procesarlo y usarlo para mejorar.</li>
+<li><strong>Juego de paciencia:</strong> No todas las victorias se consiguen rápido. Aprende a esperar el momento correcto para ejecutar cada acción con precisión.</li>
+</ul>
+<p>Consejo: Dedica 10 minutos diarios a imaginar situaciones de juego imposibles y cómo resolverlas. Escribir o hablar sobre ellas fortalece tu mente y decisiones.</p>
+<p class="quote">"Tu mente es tu cancha más grande; entrena ahí y tu juego nunca tendrá límites."</p>
+</div>
+</section>
+
+
+
+<section id="tiro">
+  <div class="card">
+    <h2>🎯 Mejora Tu Tiro</h2>
+    <p>El tiro perfecto no nace solo del talento, nace de práctica consciente, visualización y repetición. Aquí aprenderás a entrenar tu puntería y tu enfoque mental.</p>
+    
+    <h3>Consejos para un tiro impecable</h3>
+    <ul>
+      <li><strong>Postura correcta:</strong> Pies a la altura de los hombros, rodillas ligeramente flexionadas.</li>
+      <li><strong>Mano de guía:</strong> Mantén la mano izquierda como guía (para diestros) y no interfiera con el tiro.</li>
+      <li><strong>Ojo en el objetivo:</strong> Mira el aro, no el balón.</li>
+      <li><strong>Seguimiento:</strong> Acompaña el tiro con la muñeca y mantén la forma hasta que el balón toque el aro.</li>
+      <li><strong>Visualización:</strong> Antes de tirar, imagina el balón entrando perfecto.</li>
+      <li><strong>Rutina de tiros:</strong> Practica 50 tiros libres diarios con enfoque total, registrando tus aciertos y errores.</li>
+    </ul>
+
+    <h3>Mini simulador conceptual</h3>
+    <p>Presiona el botón para “tirar” y recibir un consejo motivacional según tu resultado.</p>
+    <button id="tiroBtn">¡Lanzar!</button>
+    <p id="resultadoTiro" class="quote"></p>
+  </div>
+</section>
+
+<!-- Rutina -->
+<section id="rutina">
+<div class="card">
+<h2>RUTINA DIARIA DE TRANSFORMACIÓN</h2>
+<ul>
+<li>5 min — Respiración y enfoque</li>
+<li>20 min — Manejo de balón y dribbling consciente</li>
+<li>30 min — Tiros libres y precisión</li>
+<li>15 min — Defensa, pies y posicionamiento</li>
+<li>10 min — Escritura mental de errores y aciertos</li>
+<li>Noche — Visualización de la versión futura de ti</li>
+</ul>
+<p>Consejo: La rutina no es solo física. Cada ejercicio debe acompañarse de conciencia mental y emoción. Siente cada bote, cada tiro y cada desplazamiento como una lección.</p>
+</div>
+</section>
+
+<section id="historia-personal">
+  <div class="card">
+    <h2>MI CAMINO, MI PASIÓN, MI BALONCESTO</h2>
+    
+    <p>Mi nombre es Christopher y tengo 19 años. Desde los 8 descubrí algo que cambiaría mi vida para siempre: el baloncesto. Aquella pelota y esa cancha se convirtieron en mis maestros, en mis refugios y en el lugar donde aprendí a soñar con intensidad.</p>
+    
+    <p>A los 11 años me uní al equipo de primaria y cada entrenamiento, cada partido, era una lección de disciplina, paciencia y coraje. Aprendí a trabajar en equipo, a respetar a mis compañeros, y sobre todo, a conocerme a mí mismo frente a los desafíos del juego. Recuerdo con cariño a la persona que me entrenó; su guía fue fundamental y su pasión por este deporte me marcó profundamente. Cuando falleció, sentí un vacío inmenso y por un tiempo, dejé de jugar de verdad.</p>
+    
+    <p>Pasaron tres años en los que solo tiraba al aro sin entrenar, sin esforzarme en mejorar, sin desafiarme a mí mismo. Tenía habilidades, pero no la confianza ni la disciplina que había aprendido antes. Me permití dudar de mí mismo, temer equivocarme, y muchas veces me escondí detrás de mis propios miedos. Hoy reconozco que cada error de esos años me preparó para lo que estoy por construir.</p>
+    
+    <p>Hoy quiero ser mejor. Quiero romper la barrera de jugar con miedo y con dudas. Quiero demostrarme que puedo confiar en mi talento y en mi trabajo, que puedo superar cada límite que me he impuesto. Sé que puedo crecer, que puedo aprender de cada error, y que cada paso que dé con intención me acercará a la mejor versión de mí mismo.</p>
+    
+    <p>Si estás leyendo esto, quiero decirte algo importante: la vida, como el baloncesto, se trata de intentarlo una y otra vez. No importa cuántas veces caigas, lo que importa es levantarte con más fuerza. Cada error, cada fallo, cada momento de duda es solo información que te guía hacia tu mejor versión. Nadie nace sabiendo; cada experiencia, cada caída, te enseña algo sobre tu potencial y tu carácter.</p>
+    
+    <p>Mi consejo es simple pero profundo: persigue tus sueños sin pausa. No permitas que las distracciones, los miedos o las opiniones de otros apaguen tu fuego. Haz lo que te hace feliz, incluso cuando parezca difícil o imposible. Cree en tu capacidad de crecer, de aprender y de mejorar cada día. Valora quién eres, tus esfuerzos, tus errores y tus triunfos. Porque la grandeza no se mide solo en logros, sino en la perseverancia y la pasión con la que enfrentas cada reto.</p>
+    
+    <p>Reflexiona sobre esto: la vida es como un partido interminable. Habrá momentos de victoria y de derrota, de confianza y de miedo, de claridad y de incertidumbre. Pero siempre tienes la opción de entrenar tu mente, de fortalecer tu corazón y de tomar decisiones conscientes que te acerquen a tus sueños. El baloncesto me enseñó que incluso lo que parece imposible se vuelve alcanzable con disciplina, amor y persistencia.</p>
+    
+    <p>Y recuerda siempre: <strong>el valor más importante está en ti</strong>. No dejes que nadie te haga sentir menos de lo que eres. Cada día es una oportunidad para crecer, para aprender, para ser más grande que ayer, no solo como jugador, sino como persona. Ama lo que haces, respétate a ti mismo, y deja que tu pasión guíe tu camino.</p>
+    
+    <p class="quote">"Persigue tus sueños con valentía y amor. Cada error te enseña, cada caída te fortalece y cada paso te acerca a la persona que estás destinado a ser."</p>
+  </div>
+</section>
+
+
+<div id="cancha">
+  <img src="2.jpg" alt="Cancha de baloncesto real">
+</div>
+<footer>© 2026 – El Juego del Corte a la Vida</footer>
+
+<script>
+    function toggleEjercicio(id) {
+  const p = document.getElementById(id);
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+// Mini simulador de tiro
+const resultados = [
+  "¡Excelente! Tu enfoque mental está fuerte.",
+  "Buen tiro, pero recuerda seguir tu visualización.",
+  "Fallaste, pero cada error es aprendizaje. Ajusta y repite.",
+  "Confía en tu rutina: el tiro viene con práctica consciente.",
+  "Respira profundo y enfócate: el próximo entra seguro."
+];
+
+document.getElementById("tiroBtn").addEventListener("click", ()=>{
+  const aleatorio = Math.floor(Math.random()*resultados.length);
+  document.getElementById("resultadoTiro").innerText = resultados[aleatorio];
+});
+
+// Mensaje aleatorio hero
+const mensajes=[
+"Entrena cuando nadie te ve.",
+"El miedo se vence repitiendo.",
+"Hoy puedes ser mejor que ayer.",
+"La disciplina te hará libre.",
+"No te rindas, ajusta y sigue."
+];
+document.getElementById('mensaje').innerText = mensajes[Math.floor(Math.random()*mensajes.length)];
+
+// Cancha 3D
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0a0a);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / 520, 0.1, 1000);
+camera.position.set(0, 60, 160);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+const container = document.getElementById("cancha3d");
+renderer.setSize(container.clientWidth, container.clientHeight);
+container.appendChild(renderer.domElement);
+
+
+// Luces
+scene.add(new THREE.AmbientLight(0xffffff,0.5));
+const light = new THREE.DirectionalLight(0xffb347,1);
+light.position.set(60,120,40);
+scene.add(light);
+
+// Piso
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(240,2,130),
+  new THREE.MeshStandardMaterial({color:0x7a4a1e})
+);
+floor.position.y=-1;
+scene.add(floor);
+
+// Líneas de cancha
+const lineMaterial = new THREE.LineBasicMaterial({color:0xffffff});
+function addLine(x1,y1,z1,x2,y2,z2){
+  const points = [new THREE.Vector3(x1,y1,z1), new THREE.Vector3(x2,y2,z2)];
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), lineMaterial));
+}
+addLine(-120,0,-65,120,0,-65);
+addLine(-120,0,65,120,0,65);
+addLine(-120,0,-65,-120,0,65);
+addLine(120,0,-65,120,0,65);
+
+// Aros
+function aro(x){
+  let post = new THREE.Mesh(new THREE.CylinderGeometry(1,1,25), new THREE.MeshStandardMaterial({color:0xffffff}));
+  post.position.set(x,12,-60); scene.add(post);
+  let hoop = new THREE.Mesh(new THREE.TorusGeometry(4,0.4,16,32), new THREE.MeshStandardMaterial({color:0xff4500}));
+  hoop.rotation.x=Math.PI/2; hoop.position.set(x,25,-60); scene.add(hoop);
+}
+aro(-100); aro(100);
+
+// Controles
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.target.set(0,0,0);
+
+// Animación
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+// Resize
+window.addEventListener('resize', ()=>{
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+});
+
+
+</script>
+
+</body>
+</html>
